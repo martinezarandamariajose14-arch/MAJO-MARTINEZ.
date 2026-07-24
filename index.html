@@ -1,1 +1,145 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini UNO</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#0b7a3b;
+    color:white;
+    text-align:center;
+}
+#mesa{
+    margin:20px;
+}
+.carta{
+    display:inline-block;
+    width:80px;
+    height:120px;
+    margin:5px;
+    border-radius:10px;
+    border:2px solid white;
+    color:white;
+    font-size:30px;
+    font-weight:bold;
+    line-height:120px;
+    cursor:pointer;
+    transition:0.2s;
+}
+.carta:hover{
+    transform:scale(1.05);
+}
+.rojo{background:#d62828;}
+.azul{background:#1d4ed8;}
+.verde{background:#16a34a;}
+.amarillo{background:#eab308;color:black;}
+#mensaje{
+    margin:20px;
+    font-size:20px;
+}
+button{
+    padding:10px 20px;
+    font-size:16px;
+}
+</style>
+</head>
+<body>
+
+<h1>Mini UNO</h1>
+
+<div id="mesa">
+    <h2>Carta en la mesa</h2>
+    <div id="cartaMesa"></div>
+</div>
+
+<h2>Tu mano</h2>
+<div id="mano"></div>
+
+<div id="mensaje"></div>
+
+<button onclick="robar()">Robar carta</button>
+
+<script>
+const colores=["rojo","azul","verde","amarillo"];
+let mazo=[];
+let mano=[];
+let cartaMesa;
+
+function crearMazo(){
+    mazo=[];
+    colores.forEach(color=>{
+        for(let i=0;i<=9;i++){
+            mazo.push({color,valor:i});
+        }
+    });
+    mazo.sort(()=>Math.random()-0.5);
+}
+
+function sacarCarta(){
+    return mazo.pop();
+}
+
+function iniciar(){
+    crearMazo();
+    mano=[];
+    for(let i=0;i<7;i++) mano.push(sacarCarta());
+    cartaMesa=sacarCarta();
+    mostrar();
+}
+
+function mostrar(){
+    const mesa=document.getElementById("cartaMesa");
+    mesa.innerHTML="";
+    mesa.appendChild(crearElementoCarta(cartaMesa));
+
+    const div=document.getElementById("mano");
+    div.innerHTML="";
+    mano.forEach((carta,index)=>{
+        let el=crearElementoCarta(carta);
+        el.onclick=()=>jugar(index);
+        div.appendChild(el);
+    });
+
+    if(mano.length===0){
+        document.getElementById("mensaje").textContent="🎉 ¡Ganaste!";
+    }
+}
+
+function crearElementoCarta(carta){
+    let d=document.createElement("div");
+    d.className="carta "+carta.color;
+    d.textContent=carta.valor;
+    return d;
+}
+
+function jugar(i){
+    let carta=mano[i];
+
+    if(carta.color===cartaMesa.color || carta.valor===cartaMesa.valor){
+        cartaMesa=carta;
+        mano.splice(i,1);
+        document.getElementById("mensaje").textContent="Carta jugada.";
+    }else{
+        document.getElementById("mensaje").textContent="Movimiento no válido.";
+    }
+
+    mostrar();
+}
+
+function robar(){
+    if(mazo.length>0){
+        mano.push(sacarCarta());
+        mostrar();
+    }else{
+        document.getElementById("mensaje").textContent="No quedan cartas.";
+    }
+}
+
+iniciar();
+</script>
+
+</body>
+</html>
